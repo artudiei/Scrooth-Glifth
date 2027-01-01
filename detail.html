@@ -138,6 +138,200 @@
                 top: 0;
             }
         }
+
+        /* Payment Confirmation Modal */
+        .payment-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 26, 26, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 100001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .payment-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .payment-modal-card {
+            background: var(--bg);
+            color: var(--text);
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px;
+            padding: 2.2rem;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(177, 116, 87, 0.18);
+            position: relative;
+            transform: translateY(20px) scale(0.97);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .payment-modal-overlay.active .payment-modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .payment-modal-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: transparent;
+            border: 1px solid rgba(74, 73, 71, 0.15);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text);
+            transition: 0.25s ease;
+        }
+
+        .payment-modal-close:hover {
+            background: var(--white);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .payment-modal-title {
+            font-family: var(--font-heading);
+            font-size: 1.45rem;
+            color: var(--black);
+            margin-bottom: 0.4rem;
+            padding-right: 2.5rem;
+        }
+
+        .payment-modal-summary {
+            font-size: 0.85rem;
+            color: var(--text);
+            opacity: 0.75;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: var(--white);
+            border: 1.5px solid rgba(74, 73, 71, 0.12);
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+        }
+
+        .payment-option:hover {
+            border-color: rgba(177, 116, 87, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .payment-option.selected {
+            border-color: var(--accent);
+            background: rgba(177, 116, 87, 0.06);
+        }
+
+        .payment-option-left {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .payment-option-radio {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(74, 73, 71, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: 0.25s ease;
+        }
+
+        .payment-option.selected .payment-option-radio {
+            border-color: var(--accent);
+        }
+
+        .payment-option.selected .payment-option-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .payment-option-info strong {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--black);
+            letter-spacing: 0.5px;
+        }
+
+        .payment-option-info span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text);
+            opacity: 0.7;
+            margin-top: 0.1rem;
+        }
+
+        .payment-option-logo {
+            height: 22px;
+            width: auto;
+            max-width: 82px;
+            object-fit: contain;
+        }
+
+        .payment-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .payment-modal-actions .btn {
+            flex: 1;
+            min-width: 140px;
+            text-align: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .payment-confirm-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        @media (max-width: 480px) {
+            .payment-modal-card {
+                padding: 1.6rem;
+            }
+
+            .payment-modal-actions {
+                flex-direction: column-reverse;
+            }
+        }
     </style>
 </head>
 
@@ -226,6 +420,64 @@
         </div>
     </footer>
 
+    <!-- Payment Method Confirmation Modal -->
+    <div id="payment-confirm-modal" class="payment-modal-overlay" aria-hidden="true" role="dialog"
+        aria-labelledby="payment-modal-title">
+        <div class="payment-modal-card">
+            <button type="button" class="payment-modal-close" id="payment-modal-close" aria-label="Tutup">
+                <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+            </button>
+            <span class="section-tag" style="margin-bottom: 0.4rem;">Konfirmasi Pesanan</span>
+            <h2 class="payment-modal-title" id="payment-modal-title">Pilih Metode Pembayaran</h2>
+            <p class="payment-modal-summary" id="payment-modal-summary">Pilih 1 metode pembayaran untuk melanjutkan ke WhatsApp.</p>
+
+            <div class="payment-options" id="payment-options-list">
+                <button type="button" class="payment-option" data-method="DANA" data-number="0895 3378 58815">
+                    <div class="payment-option-left">
+                        <span class="payment-option-radio"></span>
+                        <div class="payment-option-info">
+                            <strong>DANA</strong>
+                            <span>0895 3378 58815 &bull; Scrooth Glifth</span>
+                        </div>
+                    </div>
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/7/72/Logo_dana_blue.svg" alt="DANA"
+                        class="payment-option-logo">
+                </button>
+
+                <button type="button" class="payment-option" data-method="GoPay" data-number="0895 3378 58815">
+                    <div class="payment-option-left">
+                        <span class="payment-option-radio"></span>
+                        <div class="payment-option-info">
+                            <strong>GoPay</strong>
+                            <span>0895 3378 58815 &bull; Scrooth Glifth</span>
+                        </div>
+                    </div>
+                    <img src="assets/images/gopay.svg" alt="GoPay"
+                        class="payment-option-logo">
+                </button>
+
+                <button type="button" class="payment-option" data-method="ShopeePay" data-number="+62 889-9117-9166">
+                    <div class="payment-option-left">
+                        <span class="payment-option-radio"></span>
+                        <div class="payment-option-info">
+                            <strong>ShopeePay</strong>
+                            <span>+62 889-9117-9166 &bull; Scrooth Glifth</span>
+                        </div>
+                    </div>
+                    <img src="assets/images/shopeepay.svg" alt="ShopeePay" class="payment-option-logo">
+                </button>
+            </div>
+
+            <div class="payment-modal-actions">
+                <button type="button" id="payment-cancel-btn" class="btn btn-outline"
+                    style="border: 1px solid rgba(74, 73, 71, 0.25); color: var(--text);">Batal</button>
+                <button type="button" id="payment-confirm-btn" class="btn btn-primary payment-confirm-btn" disabled>
+                    Konfirmasi &amp; Lanjut WA
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Checkout Modal Indicator -->
     <div id="checkout-modal" class="checkout-modal">
         <div class="checkout-info">
@@ -282,14 +534,19 @@
         // Product Data
         const products = {
             undangan: [
-                { name: "Model 01", desc: "Desain undangan digital yang abadi dengan sentuhan tipografi klasik dan elemen formal. Cocok untuk pernikahan dengan konsep tradisional maupun internasional yang mewah.", img: "assets/images/undangan/template1.png", link: "https://undangan1-scroothglifth.netlify.app/", features: ["RSVP Management", "Interactive Audio", "Google Maps Integration", "Guest Greeting", "Digital Envelope", "Wedding Story"], oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026" },
-                { name: "Model 02", desc: "Gaya kontemporer yang bersih dengan fokus pada whitespace dan layout minimalis. Pilihan tepat bagi pasangan yang menginginkan tampilan modern dan profesional.", img: "assets/images/undangan/template2.png", link: "https://undangan2-scroothglifth.netlify.app/", features: ["Dark/Light Mode", "Animated Gallery", "Wish Walls", "Countdown Timer", "Music Background", "Custom Color Scheme"], oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026" },
-                { name: "Model 03", desc: "Menceritakan perjalanan cinta Anda melalui pengalaman scroll yang imersif dan interaktif. Setiap gerakan mengaktifkan elemen baru yang mempesona.", img: "assets/images/undangan/template3.png", link: "https://undangan3-scroothglifth.netlify.app/", features: ["GSAP Animations", "Full Storytelling", "Custom Illustrations", "Multi-device Layout", "Parallax Effects", "Auto-play Features"], oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026" },
-                { name: "Model 04", desc: "Kombinasi antara kesederhanaan desain dan aksen emas yang memberikan kesan mewah namun tetap rendah hati dan elegan.", img: "assets/images/undangan/template4.png", link: "https://undangan4-scroothglifth.netlify.app/", features: ["Gold Foiling Effect", "Simplified Navigation", "Direct WhatsApp RSVP", "High Precision Design", "Custom Icons", "Fast Load System"], oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026" },
-                { name: "Model 05", desc: "Tampilan editorial layaknya sebuah majalah seni. Memberikan ruang bagi foto-foto Anda untuk berbicara dalam tata letak yang artistik.", img: "assets/images/undangan/template5.png", link: "https://undangan5-scroothglifth.netlify.app/", features: ["Artistic Layout", "Gallery High-Res", "Dynamic Typography", "Unique Navigators", "Magazine Style", "Smooth Transitions"], oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026" }
+                { name: "Model 01", desc: "Desain undangan digital yang abadi dengan sentuhan tipografi klasik dan elemen formal. Cocok untuk pernikahan dengan konsep tradisional maupun internasional yang mewah.", img: "assets/images/undangan/template1.png", link: "https://undangan1-scroothglifth.netlify.app/", features: ["RSVP Management", "Interactive Audio", "Google Maps Integration", "Guest Greeting", "Digital Envelope", "Wedding Story"], newPrice: "30.000" },
+                { name: "Model 02", desc: "Gaya kontemporer yang bersih dengan fokus pada whitespace dan layout minimalis. Pilihan tepat bagi pasangan yang menginginkan tampilan modern dan profesional.", img: "assets/images/undangan/template2.png", link: "https://undangan2-scroothglifth.netlify.app/", features: ["Dark/Light Mode", "Animated Gallery", "Wish Walls", "Countdown Timer", "Music Background", "Custom Color Scheme"], newPrice: "30.000" },
+                { name: "Model 03", desc: "Menceritakan perjalanan cinta Anda melalui pengalaman scroll yang imersif dan interaktif. Setiap gerakan mengaktifkan elemen baru yang mempesona.", img: "assets/images/undangan/template3.png", link: "https://undangan3-scroothglifth.netlify.app/", features: ["GSAP Animations", "Full Storytelling", "Custom Illustrations", "Multi-device Layout", "Parallax Effects", "Auto-play Features"], newPrice: "30.000" },
+                { name: "Model 04", desc: "Kombinasi antara kesederhanaan desain dan aksen emas yang memberikan kesan mewah namun tetap rendah hati dan elegan.", img: "assets/images/undangan/template4.png", link: "https://undangan4-scroothglifth.netlify.app/", features: ["Gold Foiling Effect", "Simplified Navigation", "Direct WhatsApp RSVP", "High Precision Design", "Custom Icons", "Fast Load System"], newPrice: "30.000" },
+                { name: "Model 05", desc: "Tampilan editorial layaknya sebuah majalah seni. Memberikan ruang bagi foto-foto Anda untuk berbicara dalam tata letak yang artistik.", img: "assets/images/undangan/template5.png", link: "https://undangan5-scroothglifth.netlify.app/", features: ["Artistic Layout", "Gallery High-Res", "Dynamic Typography", "Unique Navigators", "Magazine Style", "Smooth Transitions"], newPrice: "30.000" }
             ],
             gift: [
-                { name: "ProfileBirthday-Template", desc: "Pengalaman digital unik dalam bentuk buku interaktif. Cocok untuk hadiah kejutan yang bisa dipersonalisasi dengan foto dan pesan mengharukan.", img: "assets/images/fun-gift/gift1.png", link: "https://profilebirthday-template.vercel.app/", features: ["Flipping Book Logic", "Photo Album Layout", "Surprise Reveal", "Background Music", "Direct Greetings", "Interactive Mini-games"], prefix: "Mulai dari ", oldPrice: "60.000", newPrice: "40.000" }
+                { name: "Gift 01", desc: "Scrapbook buku digital bergaya hangat dengan tampilan halaman bersebelahan, catatan tangan bergaya sticky note, foto polaroid, dan iringan melodi yang menenangkan.", img: "assets/images/fun-gift/gift1.png", link: "https://artudiei.github.io/SurpriseGift-Template1/", features: ["Flipbook Scrapbook", "Polaroid Photo Layout", "Handwritten Note", "Play Melody Audio", "Chapter Navigation", "Shareable Link"], newPrice: "30.000" },
+                { name: "Gift 02", desc: "Edisi privat minimalis dengan nuansa krem dan aksen terakota. Menghadirkan pengalaman membuka kejutan melalui interaksi tekan dan tahan pada lingkaran progres.", img: "assets/images/fun-gift/gift2.png", link: "https://artudiei.github.io/SurpriseGift-Template2/", features: ["Press & Hold Reveal", "Private Edition Theme", "Minimalist Editorial", "Interactive Progress Ring", "Custom Message", "Shareable Link"], newPrice: "30.000" },
+                { name: "Gift 03", desc: "Arsip personal bernuansa hijau sage yang lembut dan elegan. Dilengkapi interaksi geser untuk membuka (atau ketuk) yang memberi kesan eksklusif sejak halaman pertama.", img: "assets/images/fun-gift/gift3.png", link: "https://artudiei.github.io/SurpriseGift-Template3/", features: ["Slide-to-Open Interaction", "Personal Archive Layout", "Sage Minimalist Aesthetic", "Tap Fallback Unlock", "Custom Story", "Shareable Link"], newPrice: "30.000" },
+                { name: "Gift 04", desc: "Kotak arsip digital modern bernuansa biru kobalt (Cobalt Keepsake) dalam tata letak bento rapi berisi mixtape lagu pilihan, galeri snapshot, kartu apresiasi, dan surat pendek.", img: "assets/images/fun-gift/gift4.png", link: "https://artudiei.github.io/SurpriseGift-Template4/", features: ["Bento Archive Grid", "Built-in Mixtape Player", "Photo Snapshots", "Appreciation Cards", "Personal Letter", "Archive Lock Toggle"], newPrice: "30.000" },
+                { name: "Gift 05", desc: "Pengalaman bercerita 7 chapter dalam kanvas gelap yang hangat. Pengguna dapat menggulir atau menyeret layar secara horizontal melintasi setiap lembar cerita lengkap dengan peta cerita dan audio.", img: "assets/images/fun-gift/gift5.png", link: "https://artudiei.github.io/SurpriseGift-Template5/", features: ["7-Chapter Storytelling", "Scroll & Drag Camera", "Story Map Overlay", "Audio Player Toggle", "Step Progress Indicator", "Dark Editorial Theme"], newPrice: "30.000" },
+                { name: "ProfileBirthday-Template", desc: "Pengalaman digital unik dalam bentuk buku interaktif. Cocok untuk hadiah kejutan yang bisa dipersonalisasi dengan foto dan pesan mengharukan.", img: "assets/images/fun-gift/gift6.png", link: "https://profilebirthday-template.vercel.app/", features: ["Flipping Book Logic", "Photo Album Layout", "Surprise Reveal", "Background Music", "Direct Greetings", "Interactive Mini-games"], prefix: "Mulai dari ", newPrice: "30.000" }
             ]
         };
 
@@ -333,6 +590,22 @@
 
             // CART LOGIC (Persistent)
             let currentCart = JSON.parse(localStorage.getItem('scrooth_cart')) || null;
+            let selectedPayment = null;
+
+            function buildWaUrl(cart) {
+                const detailLink = cart.link || `${window.location.origin}/detail.html?id=${cart.id || 0}&type=${cart.type}`;
+                const lines = [
+                    'Halo Scrooth Glifth, saya ingin memesan model berikut:',
+                    `Model: ${cart.name} (${cart.type})`
+                ];
+                if (cart.price) lines.push(`Harga: ${cart.price}`);
+                if (cart.paymentMethod) {
+                    const num = cart.paymentNumber ? ` (${cart.paymentNumber})` : '';
+                    lines.push(`Metode Pembayaran: ${cart.paymentMethod}${num}`);
+                }
+                lines.push(`Link: ${detailLink}`);
+                return `https://wa.me/62895337858815?text=${encodeURIComponent(lines.join('\n'))}`;
+            }
 
             function updateCartUI() {
                 const checkoutModal = document.getElementById('checkout-modal');
@@ -344,14 +617,14 @@
                     if (cartItemName) cartItemName.innerText = "Tidak ada pesanan";
                 } else {
                     if (checkoutModal) checkoutModal.classList.add('active');
-                    if (cartItemName) cartItemName.innerText = currentCart.name;
-
-                    const waMsg = encodeURIComponent(`Halo Scrooth Glifth, saya ingin memesan model berikut:
-Model: ${currentCart.name} (${currentCart.type})
-Link: https://scroothglifth.vercel.app/detail.html?id=${currentCart.id || 0}&type=${currentCart.type}`);
+                    if (cartItemName) {
+                        cartItemName.innerText = currentCart.paymentMethod
+                            ? `${currentCart.name} • ${currentCart.paymentMethod}`
+                            : currentCart.name;
+                    }
 
                     if (finalCheckoutBtn) {
-                        finalCheckoutBtn.setAttribute('href', `https://wa.me/62895337858815?text=${waMsg}`);
+                        finalCheckoutBtn.setAttribute('href', buildWaUrl(currentCart));
                     }
                 }
                 localStorage.setItem('scrooth_cart', JSON.stringify(currentCart));
@@ -374,17 +647,93 @@ Link: https://scroothglifth.vercel.app/detail.html?id=${currentCart.id || 0}&typ
                 }, 3000);
             }
 
+            // Payment Confirmation Modal Logic
+            const paymentModal = document.getElementById('payment-confirm-modal');
+            const paymentModalClose = document.getElementById('payment-modal-close');
+            const paymentCancelBtn = document.getElementById('payment-cancel-btn');
+            const paymentConfirmBtn = document.getElementById('payment-confirm-btn');
+            const paymentSummary = document.getElementById('payment-modal-summary');
+            const paymentOptions = document.querySelectorAll('.payment-option');
+
+            function getFormattedPrice(prod) {
+                if (!prod || !prod.newPrice) return '';
+                return `${prod.prefix || ''}Rp${prod.newPrice}`;
+            }
+
+            function openPaymentModal() {
+                if (!paymentModal || !product) return;
+                selectedPayment = null;
+                paymentOptions.forEach(opt => opt.classList.remove('selected'));
+                if (paymentConfirmBtn) paymentConfirmBtn.disabled = true;
+
+                const priceText = getFormattedPrice(product);
+                if (paymentSummary) {
+                    paymentSummary.innerText = priceText
+                        ? `${product.name} • ${priceText} — Pilih 1 metode pembayaran untuk lanjut ke WhatsApp.`
+                        : `${product.name} — Pilih 1 metode pembayaran untuk lanjut ke WhatsApp.`;
+                }
+
+                paymentModal.classList.add('active');
+                paymentModal.setAttribute('aria-hidden', 'false');
+                if (typeof lenis !== 'undefined') lenis.stop();
+            }
+
+            function closePaymentModal() {
+                if (!paymentModal) return;
+                paymentModal.classList.remove('active');
+                paymentModal.setAttribute('aria-hidden', 'true');
+                if (typeof lenis !== 'undefined') lenis.start();
+            }
+
+            paymentOptions.forEach(opt => {
+                opt.addEventListener('click', () => {
+                    paymentOptions.forEach(o => o.classList.remove('selected'));
+                    opt.classList.add('selected');
+                    selectedPayment = {
+                        method: opt.dataset.method,
+                        number: opt.dataset.number
+                    };
+                    if (paymentConfirmBtn) paymentConfirmBtn.disabled = false;
+                });
+            });
+
+            if (paymentModalClose) paymentModalClose.addEventListener('click', closePaymentModal);
+            if (paymentCancelBtn) paymentCancelBtn.addEventListener('click', closePaymentModal);
+            if (paymentModal) {
+                paymentModal.addEventListener('click', (e) => {
+                    if (e.target === paymentModal) closePaymentModal();
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && paymentModal?.classList.contains('active')) {
+                    closePaymentModal();
+                }
+            });
+
+            if (paymentConfirmBtn) {
+                paymentConfirmBtn.addEventListener('click', () => {
+                    if (!selectedPayment || !product) return;
+                    currentCart = {
+                        id: id,
+                        type: type,
+                        name: product.name,
+                        link: product.link,
+                        price: getFormattedPrice(product),
+                        paymentMethod: selectedPayment.method,
+                        paymentNumber: selectedPayment.number
+                    };
+                    updateCartUI();
+                    closePaymentModal();
+                    showPremiumToast(`Pesanan ${product.name} via ${selectedPayment.method} siap dikonfirmasi di WhatsApp`);
+                    window.open(buildWaUrl(currentCart), '_blank', 'noopener');
+                });
+            }
+
             // Order Button Click
             const orderBtn = document.getElementById('order-now-btn');
             if (orderBtn) {
                 orderBtn.addEventListener('click', () => {
-                    currentCart = {
-                        id: id,
-                        type: type,
-                        name: product.name
-                    };
-                    updateCartUI();
-                    showPremiumToast(`${product.name} telah disimpan ke pesanan Anda`);
+                    openPaymentModal();
                 });
             }
 

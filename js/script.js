@@ -152,12 +152,25 @@ function updateCartUI() {
         if (cartItemName) cartItemName.innerText = "Tidak ada pesanan";
     } else {
         if (checkoutModal) checkoutModal.classList.add('active');
-        if (cartItemName) cartItemName.innerText = currentCart.name;
+        if (cartItemName) {
+            cartItemName.innerText = currentCart.paymentMethod
+                ? `${currentCart.name} • ${currentCart.paymentMethod}`
+                : currentCart.name;
+        }
 
         // Build WA Message
-        const waMsg = encodeURIComponent(`Halo Scrooth Glifth, saya ingin memesan model berikut:
-Model: ${currentCart.name} (${currentCart.type})
-Link: https://scroothglifth.vercel.app/detail.html?id=${currentCart.id || 0}&type=${currentCart.type}`);
+        const lines = [
+            'Halo Scrooth Glifth, saya ingin memesan model berikut:',
+            `Model: ${currentCart.name} (${currentCart.type})`
+        ];
+        if (currentCart.price) lines.push(`Harga: ${currentCart.price}`);
+        if (currentCart.paymentMethod) {
+            const num = currentCart.paymentNumber ? ` (${currentCart.paymentNumber})` : '';
+            lines.push(`Metode Pembayaran: ${currentCart.paymentMethod}${num}`);
+        }
+        const targetLink = currentCart.link || `${window.location.origin}/detail.html?id=${currentCart.id || 0}&type=${currentCart.type}`;
+        lines.push(`Link: ${targetLink}`);
+        const waMsg = encodeURIComponent(lines.join('\n'));
 
         if (finalCheckoutBtn) {
             finalCheckoutBtn.setAttribute('href', `https://wa.me/62895337858815?text=${waMsg}`);
@@ -378,14 +391,19 @@ if (window.innerWidth > 1024) {
 // 5. Catalog Data
 const catalogData = {
     undangan: [
-        { id: 0, name: "Model 01", desc: "Romeo & Juliet concept - Elegant, formal, dan classical.", img: "assets/images/undangan/template1.png", oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026", color: "#B17457" }, // Bronze
-        { id: 1, name: "Model 02", desc: "Javanese Version - Template bersih dengan sentuhan tradisional.", img: "assets/images/undangan/template2.png", oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026", color: "#6A7F6E" }, // Sage Green
-        { id: 2, name: "Model 03", desc: "Aesthetic Simple - Pendekatan minimal untuk keterbacaan sempurna.", img: "assets/images/undangan/template3.png", oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026", color: "#5F6D7E" }, // Slate Blue
-        { id: 3, name: "Model 04", desc: "Floral Garden - Desain dengan aksen bunga yang romantis.", img: "assets/images/undangan/template4.png", oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026", color: "#8E443D" }, // Deep Red
-        { id: 4, name: "Model 05", desc: "Modern Minimalist - Fokus pada tipografi dan ruang kosong.", img: "assets/images/undangan/template5.png", oldPrice: "50.000", newPrice: "30.000", note: "berlaku hingga 12 april 2026", color: "#A68966" }  // Gold
+        { id: 0, name: "Model 01", desc: "Romeo & Juliet concept - Elegant, formal, dan classical.", img: "assets/images/undangan/template1.png", newPrice: "30.000", color: "#B17457" }, // Bronze
+        { id: 1, name: "Model 02", desc: "Javanese Version - Template bersih dengan sentuhan tradisional.", img: "assets/images/undangan/template2.png", newPrice: "30.000", color: "#6A7F6E" }, // Sage Green
+        { id: 2, name: "Model 03", desc: "Aesthetic Simple - Pendekatan minimal untuk keterbacaan sempurna.", img: "assets/images/undangan/template3.png", newPrice: "30.000", color: "#5F6D7E" }, // Slate Blue
+        { id: 3, name: "Model 04", desc: "Floral Garden - Desain dengan aksen bunga yang romantis.", img: "assets/images/undangan/template4.png", newPrice: "30.000", color: "#8E443D" }, // Deep Red
+        { id: 4, name: "Model 05", desc: "Modern Minimalist - Fokus pada tipografi dan ruang kosong.", img: "assets/images/undangan/template5.png", newPrice: "30.000", color: "#A68966" }  // Gold
     ],
     gift: [
-        { id: 0, name: "ProfileBirthday-Template", desc: "Template untuk ucapan ulang tahun interaktif.", img: "assets/images/fun-gift/gift1.png", prefix: "Mulai dari ", oldPrice: "60.000", newPrice: "40.000", color: "#7B6A96" } // Purple
+        { id: 0, name: "Gift 01", desc: "Scrapbook buku digital bergaya hangat dengan catatan tangan, foto polaroid, dan melodi latar.", img: "assets/images/fun-gift/gift1.png", newPrice: "30.000", color: "#9C5252" }, // Dusty Rose
+        { id: 1, name: "Gift 02", desc: "Edisi privat minimalis dengan interaksi tahan lingkaran untuk membuka kejutan.", img: "assets/images/fun-gift/gift2.png", newPrice: "30.000", color: "#B55233" }, // Terracotta
+        { id: 2, name: "Gift 03", desc: "Arsip personal bernuansa hijau sage dengan interaksi geser atau ketuk untuk membuka.", img: "assets/images/fun-gift/gift3.png", newPrice: "30.000", color: "#336148" }, // Forest Sage
+        { id: 3, name: "Gift 04", desc: "Kotak arsip modern biru kobalt berisi mixtape musik, foto, apresiasi, dan surat pendek.", img: "assets/images/fun-gift/gift4.png", newPrice: "30.000", color: "#2B4EC2" }, // Cobalt Blue
+        { id: 4, name: "Gift 05", desc: "Perjalanan cerita 7 chapter bernuansa gelap hangat dengan navigasi gulir dan peta cerita.", img: "assets/images/fun-gift/gift5.png", newPrice: "30.000", color: "#C99789" }, // Warm Blush
+        { id: 5, name: "ProfileBirthday-Template", desc: "Template untuk ucapan ulang tahun interaktif.", img: "assets/images/fun-gift/gift6.png", prefix: "Mulai dari ", newPrice: "30.000", color: "#7B6A96" } // Purple
     ]
 };
 
